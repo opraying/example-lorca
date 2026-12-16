@@ -340,7 +340,7 @@ fn render_message_parts(
             )
           } else {
             out.push(
-              @components.markdown_document(
+              @editor.markdown_document(
                 text,
                 streaming~,
                 cjk_spacing=true,
