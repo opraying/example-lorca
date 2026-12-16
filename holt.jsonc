@@ -1,0 +1,44 @@
+// Holt declarative project manifest (`example-lorca`, standalone example)
+{
+  "name": "example-lorca",
+  "id": "dev.verx.example.lorca",
+  "title": "Lorca",
+  "version": "0.1.0",
+  "entry": "main.mbt",
+  "output": "example-lorca-main",
+  "platforms": [
+    "macos",
+    "ios"
+  ],
+  "window": [
+    1100,
+    720
+  ],
+  "chrome": {
+    "chromeCaps": [
+      "toolbar",
+      "title",
+      "subtitle",
+      "back",
+      "sidebar",
+      "trailing",
+      "glass",
+      "settings"
+    ],
+    "windowChrome": "macos"
+  },
+  "resources": [
+    {
+      "kind": "Fs",
+      "name": "Lorca",
+      "sandbox": true,
+      "root": "container"
+    },
+    {
+      "kind": "Db",
+      "name": "lorca",
+      "location": "Lorca",
+      "encrypted": false
+    }
+  ]
+}

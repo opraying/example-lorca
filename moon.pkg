@@ -1,0 +1,25 @@
+import {
+  "opraying/verx" @view,
+  "opraying/verx/base/state",
+  "opraying/verx/ui" @components,
+  "opraying/verx/effect_ui",
+  "opraying/verx/theme",
+  "opraying/caps/CapBundle" @caps_bundle,
+  "opraying/verx/capabilities/fs" @sandbox,
+  "opraying/verx/capabilities/db" @caps_db,
+  "opraying/verx/capabilities/desktop" @desktop_io,
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+
+import {
+  "opraying/verx/testing",
+} for "wbtest"
+
+pkgtype(kind: "executable")
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+supported_targets = "native+js"

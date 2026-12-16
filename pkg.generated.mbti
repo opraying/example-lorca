@@ -1,0 +1,594 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/example-lorca"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/ref",
+  "opraying/caps/Db",
+  "opraying/caps/Fs",
+  "opraying/holt/StyleTheme",
+  "opraying/reactive/Reactive",
+  "opraying/ui-kit/UiKitBehaviors",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub const DEFAULT_SEED_TIME_MS : Int64 = 1_764_000_000_000
+
+pub const MAX_REPLY_CHARS : Int32 = 20000
+
+pub const MAX_TOOL_READ_CHARS : Int32 = 16384
+
+pub const STATE_FILE : String = "lorca/state.json"
+
+pub const STOPPED_MSG : String = "The run stopped when the app closed."
+
+pub const WINDOW_MAX : Int32 = 120
+
+pub const WINDOW_PAGE : Int32 = 40
+
+pub fn accent_from_str(String) -> Accent
+
+pub fn accent_hex(Accent, Bool) -> String
+
+pub fn accent_u32(Accent, Bool) -> UInt32
+
+pub fn all_accents() -> Array[Accent]
+
+pub fn app() -> @Ui.ViewNode[Unit, @Ui.NoEnv]
+
+pub fn appearance_from_str(String) -> AppearancePref?
+
+pub fn apply_lorca_msg(LorcaMsg, LorcaModel) -> LorcaModel
+
+pub fn avatar_cluster_view(Array[Bot], Bool, slot? : Double, label? : String) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn avatar_glyph(String) -> String
+
+pub fn avatar_view(Bot?, Bool, size? : Double, label? : String) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn build_settings_sidebar_state(SettingsPane) -> @UiKitBehaviors.SidebarShellState
+
+pub fn catalog_items() -> Array[CatalogItem]
+
+pub fn chat_activity(Chat) -> Int64
+
+pub fn chat_kind_from_str(String) -> ChatKind?
+
+pub fn chat_preview(Chat) -> String
+
+pub fn chat_sidebar_view(LorcaModel, @UiKitSkinCore.SemanticPalette, Bool, (LorcaMsg) -> Unit) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn chat_title(Chat, Array[Bot]) -> String
+
+pub fn chat_view(LorcaModel, Chat, @UiKitSkinCore.SemanticPalette, Bool, (LorcaMsg) -> Unit) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn code_lines(String) -> Array[RenderedLine]
+
+pub fn compare_chats_sidebar(Chat, Chat) -> Int32
+
+pub fn decode_selection(String, Array[Chat]) -> Selection
+
+pub fn device_status_from_str(String) -> DeviceStatus?
+
+pub fn dispatch_sandbox_tool(@Fs.FileSandbox, Bool, Bool, String, String, String, Array[Rule], Bool) -> Result[String, String]
+
+pub fn empty_chat_view(@UiKitSkinCore.SemanticPalette, (LorcaMsg) -> Unit) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn encode_selection(Selection) -> String
+
+pub fn evaluate_tool_rule(String, Array[Rule], Bool) -> RuleBehavior
+
+pub fn execute_bot_reply(Chat, Bot, String, Array[Bot], Array[Device], Map[String, String], Array[Plugin], Array[Rule], Bool, @Fs.FileSandbox, Bool, AgentHistoryStore?) -> ReplyExecutionResult
+
+pub fn failure_text(String, String) -> String
+
+pub fn initial_lorca_model(storage? : LorcaStorage, history? : AgentHistoryStore?, now_ms? : Int64) -> LorcaModel
+
+pub fn initial_snapshot(at? : Int64, ids? : IdGen) -> Snapshot
+
+pub fn inspector_view(LorcaModel, Chat, @UiKitSkinCore.SemanticPalette, Bool, (LorcaMsg) -> Unit) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn instructions(Bot, Bool) -> String
+
+pub fn known_provider_model(String) -> String?
+
+pub fn lorca_comp(storage? : LorcaStorage, history? : AgentHistoryStore?) -> @Ui.UiComp[Unit, LorcaModel, LorcaMsg, @Ui.NoEnv]
+
+pub fn map_msg(Msg) -> MessageListItem
+
+pub fn marketplace_view(LorcaModel, @UiKitSkinCore.SemanticPalette, (LorcaMsg) -> Unit) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn mask_api_key(String) -> String
+
+pub fn msg_kind_from_str(String) -> MsgKind?
+
+pub fn msg_state_from_str(String) -> MsgState?
+
+pub fn muted_text(String, @UiKitSkinCore.SemanticPalette, size? : String) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn next_sort_key(Array[Chat], Bool) -> Int32
+
+pub fn overlays_view(LorcaModel, @UiKitSkinCore.SemanticPalette, (LorcaMsg) -> Unit) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn pane_from_id(String) -> SettingsPane?
+
+pub fn pane_id(SettingsPane) -> String
+
+pub fn pane_title(SettingsPane) -> String
+
+pub fn parts_from_msg(Msg) -> Array[MessagePart]
+
+pub fn plain(String) -> String
+
+pub fn plugin_state_from_str(String) -> PluginState?
+
+pub fn reorder_chat_ids(Array[Chat], String, String) -> (Array[Chat], Bool)
+
+pub fn reorder_ids(Array[String], String, String) -> (Array[String], Bool)
+
+pub fn revive_snapshot(Snapshot) -> (Snapshot, Bool)
+
+pub fn rule_behavior_from_str(String) -> RuleBehavior?
+
+pub fn rule_line(@UiKitSkinCore.SemanticPalette) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn section_label(String, @UiKitSkinCore.SemanticPalette) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn settings_pane_content(LorcaModel, SettingsPane, @UiKitSkinCore.SemanticPalette, (LorcaMsg) -> Unit) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn settings_panes() -> Array[SettingsPane]
+
+pub fn settings_shell_view(LorcaModel, SettingsPane, @UiKitSkinCore.SemanticPalette, (LorcaMsg) -> Unit) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn snapshot_from_json(String) -> Snapshot?
+
+pub fn snapshot_to_json(Snapshot) -> String
+
+pub fn sort_chats(Array[Chat]) -> Array[Chat]
+
+pub fn stamp_label(Int64, Int64) -> String
+
+pub fn status_dot(Bool) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+pub fn tool_list_directory(@Fs.FileSandbox, Bool, dir? : String) -> String
+
+pub fn tool_read_text_file(@Fs.FileSandbox, Bool, String) -> String
+
+pub fn tool_write_file(@Fs.FileSandbox, Bool, String, String) -> String
+
+pub fn update_lorca(@Ui.UpdateCtx[Unit, LorcaModel, LorcaMsg, @Ui.NoEnv], LorcaMsg) -> @Ui.UpdateStep[LorcaModel, LorcaMsg, @Ui.NoEnv]
+
+pub fn validate_reply_model(BotProfile, String) -> Result[String, String]
+
+pub fn view_lorca(LorcaModel, (LorcaMsg) -> Unit) -> @Ui.ViewNode[LorcaMsg, @Ui.NoEnv]
+
+// Errors
+#derive(Eq)
+pub(all) suberror HistoryError {
+  StorageError(String)
+  EncodingError(String)
+}
+
+// Types and methods
+#derive(Eq)
+pub(all) enum Accent {
+  Indigo
+  Blue
+  Teal
+  Green
+  Orange
+  Pink
+  Purple
+  Red
+}
+pub fn Accent::to_str(Self) -> String
+
+pub struct AgentHistoryStore {
+  conn : &@Db.SqliteConn
+  mut table_ready : Bool
+}
+pub fn AgentHistoryStore::append_turn(Self, String, String, String) -> Unit raise HistoryError
+pub fn AgentHistoryStore::commit_messages(Self, String, Array[HistoryMessage]) -> Unit raise HistoryError
+pub fn AgentHistoryStore::from_conn(&@Db.SqliteConn) -> Self
+pub fn AgentHistoryStore::load_thread(Self, String) -> Array[HistoryMessage] raise HistoryError
+pub fn AgentHistoryStore::open(db_name? : String) -> Result[Self, String]
+
+#derive(Eq)
+pub(all) enum AppearancePref {
+  SystemPref
+  LightPref
+  DarkPref
+}
+pub fn AppearancePref::to_str(Self) -> String
+
+#derive(Eq)
+pub(all) struct Bot {
+  id : String
+  name : String
+  description : String
+  accent : Accent
+  provider : String
+  runner : String
+}
+
+pub(all) struct BotProfile {
+  id : String
+  name : String
+  instructions : String
+  provider : String
+  model : String?
+}
+
+#derive(Eq)
+pub(all) struct CatalogItem {
+  id : String
+  name : String
+  blurb : String
+}
+
+#derive(Eq)
+pub(all) struct Chat {
+  id : String
+  kind : ChatKind
+  title : String
+  description : String
+  bot_ids : Array[String]
+  pinned : Bool
+  sort_key : Int32
+  unread : Int32
+  created_at : Int64
+  messages : Array[Msg]
+}
+
+#derive(Eq)
+pub(all) enum ChatKind {
+  Dm
+  Group
+}
+pub fn ChatKind::to_str(Self) -> String
+
+#derive(Eq)
+pub(all) struct Device {
+  id : String
+  name : String
+  model : String
+  os : String
+  status : DeviceStatus
+  here : Bool
+}
+
+#derive(Eq)
+pub(all) enum DeviceStatus {
+  Online
+  Offline
+}
+pub fn DeviceStatus::to_str(Self) -> String
+
+#derive(Eq)
+pub(all) enum DialogKind {
+  BotDialog
+  DeleteDialog
+  RuleDialog
+  RenameDialog
+}
+
+#derive(Eq)
+pub(all) struct HistoryMessage {
+  role : String
+  content : String
+}
+
+pub struct IdGen {
+  mut seq : Int32
+}
+pub fn IdGen::new(start? : Int32) -> Self
+pub fn IdGen::next(Self, String) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ListItemState {
+  StreamingItem
+  FailedItem
+  IdleItem
+}
+
+pub struct LorcaModel {
+  mut prefs : Prefs
+  mut bots : Array[Bot]
+  mut devices : Array[Device]
+  mut providers : Array[Provider]
+  keys : Map[String, String]
+  provider_key_drafts : Map[String, String]
+  mut plugins : Array[Plugin]
+  mut rules : Array[Rule]
+  mut routines : Array[Routine]
+  mut chats : Array[Chat]
+  mut auto_review : Bool
+  mut device_id : String
+  mut selection : Selection
+  mut last_chat_id : String
+  mut query : String
+  mut draft : String
+  mut palette_open : Bool
+  mut palette_query : String
+  mut dialog : DialogKind?
+  mut bot_draft_name : String
+  mut bot_draft_desc : String
+  mut bot_draft_provider : String
+  mut rule_draft : String
+  mut rename_draft_id : String
+  mut rename_draft_title : String
+  mut expanded_plugin : String?
+  mut notice : String
+  mut stop_request_id : String
+  mut active_menu_msg_id : String?
+  mut window_chat_id : String
+  mut window_start : Int32
+  mut window_end : Int32
+  mut focus_message_id : String?
+  mut clock_ms : Int64
+  ids : IdGen
+  storage : LorcaStorage
+  history : AgentHistoryStore?
+  theme : @StyleTheme.ThemeController
+  settings_sidebar : @UiKitBehaviors.SidebarShellState
+  appearance_sig : @Reactive.Signal[String]
+  language_sig : @Reactive.Signal[String]
+  onboarding_name_draft : @ref.Ref[String]
+}
+pub fn LorcaModel::find_bot(Self, String) -> Bot?
+pub fn LorcaModel::find_chat(Self, String) -> Chat?
+pub fn LorcaModel::here_device(Self) -> Device?
+pub fn LorcaModel::ordered_chats(Self) -> Array[Chat]
+pub fn LorcaModel::selected_chat(Self) -> Chat?
+pub fn LorcaModel::snapshot(Self) -> Snapshot
+
+pub(all) enum LorcaMsg {
+  SelectChat(String)
+  SelectSettings(SettingsPane)
+  SelectMarketplace
+  BackToLastChat
+  SetQuery(String)
+  ToggleSidebar
+  ToggleInspector
+  SetShowsInspector(Bool)
+  SetAppearance(AppearancePref)
+  SetSendOnReturn(Bool)
+  SetShowTimestamps(Bool)
+  SetCliPort(String)
+  SetRelayUrl(String)
+  SetDeviceId(String)
+  ResetOnboarding
+  FinishOnboarding(String)
+  ResetDemo
+  NewChat(String?)
+  NewGroup
+  TogglePin(String)
+  RenameChat(String, String)
+  BeginRenameChat(String)
+  SetRenameDraftTitle(String)
+  CommitRenameChat
+  SetChatDescription(String, String)
+  SetChatUnread(String, Int32)
+  RemoveChat(String)
+  ReorderChats(String, String)
+  ReorderChatBots(String, String, String)
+  SetDraft(String)
+  SendMessage(String)
+  StopReply(String)
+  RemoveMessage(String)
+  CopyMessage(String)
+  ExportMessage(String)
+  ExportCurrentChat
+  LoadOlderWindow
+  LoadNewerWindow
+  FocusMessage(String)
+  OpenMsgMenu(String?)
+  SetBotDraftName(String)
+  SetBotDraftDesc(String)
+  SetBotDraftProvider(String)
+  AddBot
+  ToggleRoutine(String)
+  RunRoutine(String)
+  TogglePlugin(String)
+  SignInPlugin(String)
+  InstallCatalog(String)
+  ToggleExpandPlugin(String)
+  ToggleProvider(String)
+  SetProviderKeyDraft(String, String)
+  SetProviderKey(String, String)
+  SetAutoReview(Bool)
+  SetRuleDraft(String)
+  AddRule
+  CycleRule(String)
+  RemoveRule(String)
+  OpenDialog(DialogKind?)
+  TogglePalette
+  SetPaletteOpen(Bool)
+  SetPaletteQuery(String)
+  SetNotice(String)
+  ClearNotice
+  Noop
+}
+
+pub struct LorcaStorage {
+  sandbox : @Fs.FileSandbox
+  mounted : Bool
+}
+pub fn LorcaStorage::load_snapshot(Self) -> Snapshot?
+pub fn LorcaStorage::new(sandbox? : @Fs.FileSandbox, mounted? : Bool) -> Self
+pub fn LorcaStorage::save_snapshot(Self, Snapshot) -> Result[Unit, String]
+
+#derive(Eq)
+pub(all) struct MessageListItem {
+  id : String
+  author_id : String
+  text : String
+  parts : Array[MessagePart]
+  at : Int64
+  state : ListItemState
+  kind : MsgKind
+  reply : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MessagePart {
+  ToolCallPart(tool_call_id~ : String, name~ : String, running~ : Bool)
+  ReasoningPart(id~ : String, text~ : String, streaming~ : Bool)
+  TextPart(text~ : String, streaming~ : Bool)
+}
+
+#derive(Eq)
+pub(all) struct Msg {
+  id : String
+  author : String
+  kind : MsgKind
+  text : String
+  at : Int64
+  state : MsgState
+  phase : String?
+  reply : String?
+}
+
+#derive(Eq)
+pub(all) enum MsgKind {
+  TextKind
+  NoticeKind
+  HandoffKind
+}
+pub fn MsgKind::to_str(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MsgState {
+  Thinking
+  Complete
+  Failed
+}
+pub fn MsgState::to_str(Self) -> String
+
+#derive(Eq)
+pub(all) struct Plugin {
+  id : String
+  name : String
+  description : String
+  state : PluginState
+  detail : String
+  enabled : Bool
+  tools : Array[PluginTool]
+}
+
+#derive(Eq)
+pub(all) enum PluginState {
+  PluginReady
+  PluginNeedsAuth
+  PluginOff
+}
+pub fn PluginState::to_str(Self) -> String
+
+#derive(Eq)
+pub(all) struct PluginTool {
+  name : String
+  description : String
+  read_only : Bool
+}
+
+#derive(Eq)
+pub(all) struct Prefs {
+  had_identity : Bool
+  appearance : AppearancePref
+  send_on_return : Bool
+  show_timestamps : Bool
+  shows_inspector : Bool
+  sidebar_collapsed : Bool
+  cli_port : Int32
+  relay_url : String
+  selection : String
+}
+
+#derive(Eq)
+pub(all) struct Provider {
+  kind : String
+  name : String
+  connected : Bool
+  detail : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RenderedLine {
+  text : String
+  mono : Bool
+}
+
+pub(all) struct ReplyExecutionResult {
+  state : MsgState
+  text : String
+  phases : Array[String]
+  handoff : (String, String)?
+}
+
+#derive(Eq)
+pub(all) struct Routine {
+  id : String
+  bot_id : String
+  name : String
+  prompt : String
+  schedule : String
+  enabled : Bool
+  outcome : String
+}
+
+#derive(Eq)
+pub(all) struct Rule {
+  id : String
+  text : String
+  behavior : RuleBehavior
+  tool : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RuleBehavior {
+  Allow
+  Ask
+  Deny
+}
+pub fn RuleBehavior::next(Self) -> Self
+pub fn RuleBehavior::to_str(Self) -> String
+
+#derive(Eq)
+pub(all) enum Selection {
+  ChatSel(String)
+  SettingsSel(SettingsPane)
+  MarketplaceSel
+}
+
+#derive(Eq)
+pub(all) enum SettingsPane {
+  General
+  Providers
+  AutoReview
+  Plugins
+  Bots
+  DevicePane
+  Advanced
+}
+
+#derive(Eq)
+pub(all) struct Snapshot {
+  version : Int32
+  prefs : Prefs
+  bots : Array[Bot]
+  devices : Array[Device]
+  providers : Array[Provider]
+  keys : Map[String, String]
+  plugins : Array[Plugin]
+  rules : Array[Rule]
+  routines : Array[Routine]
+  chats : Array[Chat]
+  auto_review : Bool
+  device_id : String
+}
+
+// Type aliases
+
+// Traits
