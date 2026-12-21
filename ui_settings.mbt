@@ -54,8 +54,12 @@ fn general_pane(
   @view.vstack(testid="settings-pane-general", class="w-full gap-2", [
     section_label("Appearance", pal),
     @components.segmented_control(
-      [("system", "System"), ("light", "Light"), ("dark", "Dark")],
-      model.appearance_sig,
+      segments=[
+        @components.Item::new("system", label="System"),
+        @components.Item::new("light", label="Light"),
+        @components.Item::new("dark", label="Dark"),
+      ],
+      selected=model.appearance_sig,
       on_change=fn(k) {
         let pref = appearance_from_str(k).unwrap_or(SystemPref)
         dispatch(SetAppearance(pref))
@@ -441,7 +445,7 @@ fn advanced_pane(
     ),
     section_label("Language", pal),
     @components.select(
-      options=[("en", "English")],
+      items=[@components.Item::new("en", label="English")],
       value=@view.Bind::signal(model.language_sig),
       testid="select-language",
     ),
