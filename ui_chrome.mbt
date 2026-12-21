@@ -884,7 +884,6 @@ pub fn overlays_view(
           title="Delete this chat?",
           subtitle="Messages in this window are removed. The demo can be restored from Advanced.",
           id="dialog-delete",
-          content_key=lorca_msg_key,
           children=[
             @view.hstack(class="gap-2", [
               @components.button(
@@ -915,7 +914,6 @@ pub fn overlays_view(
         @components.card(
           title="Rename chat",
           id="dialog-rename",
-          content_key=lorca_msg_key,
           children=[
             @view.text_field(
               value=model.rename_draft_title,
@@ -949,7 +947,6 @@ pub fn overlays_view(
         @components.card(
           title="New bot",
           id="dialog-bot",
-          content_key=lorca_msg_key,
           children=[
             @view.text_field(
               value=model.bot_draft_name,
@@ -990,7 +987,6 @@ pub fn overlays_view(
         @components.card(
           title="Auto review rule",
           id="dialog-rule",
-          content_key=lorca_msg_key,
           children=[
             @view.text_field(
               value=model.rule_draft,
@@ -1040,7 +1036,6 @@ pub fn overlays_view(
           @components.card(
             title="Welcome to Lorca",
             subtitle="Bots run on your computers. This Mac is the window: chats, settings, and the marketplace.",
-            content_key=lorca_msg_key,
             children=[
               @view.text_field(
                 value=name_ref.val,
