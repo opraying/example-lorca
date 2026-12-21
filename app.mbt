@@ -39,133 +39,123 @@ pub fn view_lorca(
   model : LorcaModel,
   dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
-  @components.with_kit_ctx(content_key=lorca_msg_key, fn(ctx) {
-    let dark = model.theme.resolved_scheme() == @theme.ResolvedScheme::Dark
-    let pal = model.theme.palette()
-    let (win_title, win_sub) = title_and_subtitle(model)
+  let dark = model.theme.resolved_scheme() == @theme.ResolvedScheme::Dark
+  let pal = model.theme.palette()
+  let (win_title, win_sub) = title_and_subtitle(model)
 
-    let leading : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = []
-    match model.selection {
-      SettingsSel(_) | MarketplaceSel =>
-        leading.push(
-          @components.button(
-            ctx,
-            "Back",
-            size="sm",
-            variant="ghost",
-            on_press_msg=BackToLastChat,
-            msg_key=lorca_msg_key,
-            testid="btn-chrome-back",
-          ),
-        )
-      ChatSel(_) =>
-        leading.push(
-          @components.button(
-            ctx,
-            if model.prefs.sidebar_collapsed {
-              "Show Sidebar"
-            } else {
-              "Sidebar"
-            },
-            size="sm",
-            variant="ghost",
-            on_press_msg=ToggleSidebar,
-            msg_key=lorca_msg_key,
-            testid="btn-chrome-sidebar",
-          ),
-        )
-    }
+  let leading : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = []
+  match model.selection {
+    SettingsSel(_) | MarketplaceSel =>
+      leading.push(
+        @components.button(
+          "Back",
+          size="sm",
+          variant="ghost",
+          on_press_msg=BackToLastChat,
+          msg_key=lorca_msg_key,
+          testid="btn-chrome-back",
+        ),
+      )
+    ChatSel(_) =>
+      leading.push(
+        @components.button(
+          if model.prefs.sidebar_collapsed {
+            "Show Sidebar"
+          } else {
+            "Sidebar"
+          },
+          size="sm",
+          variant="ghost",
+          on_press_msg=ToggleSidebar,
+          msg_key=lorca_msg_key,
+          testid="btn-chrome-sidebar",
+        ),
+      )
+  }
 
-    let trailing : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = [
-      @components.button(
-        ctx,
-        "Palette",
-        size="sm",
-        variant="ghost",
-        on_press_msg=TogglePalette,
-        msg_key=lorca_msg_key,
-        testid="btn-chrome-palette",
-      ),
-    ]
-    match model.selection {
-      ChatSel(_) =>
-        trailing.push(
-          @components.button(
-            ctx,
-            if model.prefs.shows_inspector {
-              "Hide Info"
-            } else {
-              "Info"
-            },
-            size="sm",
-            variant=if model.prefs.shows_inspector {
-              "primary"
-            } else {
-              "secondary"
-            },
-            on_press_msg=ToggleInspector,
-            msg_key=lorca_msg_key,
-            testid="btn-chrome-info",
-          ),
-        )
-      _ => ()
-    }
+  let trailing : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = [
+    @components.button(
+      "Palette",
+      size="sm",
+      variant="ghost",
+      on_press_msg=TogglePalette,
+      msg_key=lorca_msg_key,
+      testid="btn-chrome-palette",
+    ),
+  ]
+  match model.selection {
+    ChatSel(_) =>
+      trailing.push(
+        @components.button(
+          if model.prefs.shows_inspector {
+            "Hide Info"
+          } else {
+            "Info"
+          },
+          size="sm",
+          variant=if model.prefs.shows_inspector {
+            "primary"
+          } else {
+            "secondary"
+          },
+          on_press_msg=ToggleInspector,
+          msg_key=lorca_msg_key,
+          testid="btn-chrome-info",
+        ),
+      )
+    _ => ()
+  }
 
-    let bar = @components.title_bar(
-      win_title,
-      subtitle=win_sub,
-      leading~,
-      trailing~,
-      height=44.0,
-      draggable=true,
-      theme=Some(model.theme),
-      id="lorca-title-bar",
-    )
+  let bar = @components.title_bar(
+    win_title,
+    subtitle=win_sub,
+    leading~,
+    trailing~,
+    height=44.0,
+    draggable=true,
+    theme=Some(model.theme),
+    id="lorca-title-bar",
+  )
 
-    let border_bg = "bg-[\{@components.hex6(pal.border)}]"
-    let body = match model.selection {
-      SettingsSel(pane) => settings_shell_view(model, pane, pal, dispatch)
-      MarketplaceSel => {
-        let row_items : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = []
-        if !model.prefs.sidebar_collapsed {
-          row_items.push(chat_sidebar_view(model, pal, dark, dispatch))
-          row_items.push(
-            @view.vstack(width=1.0, class="h-full \{border_bg}", []),
-          )
-        }
-        row_items.push(marketplace_view(model, pal, dispatch))
-        @view.hstack(class="flex-1 w-full h-full", row_items)
+  let border_bg = "bg-[\{@components.hex6(pal.border)}]"
+  let body = match model.selection {
+    SettingsSel(pane) => settings_shell_view(model, pane, pal, dispatch)
+    MarketplaceSel => {
+      let row_items : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = []
+      if !model.prefs.sidebar_collapsed {
+        row_items.push(chat_sidebar_view(model, pal, dark, dispatch))
+        row_items.push(@view.vstack(width=1.0, class="h-full \{border_bg}", []))
       }
-      ChatSel(_) => {
-        let row_items : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = []
-        if !model.prefs.sidebar_collapsed {
-          row_items.push(chat_sidebar_view(model, pal, dark, dispatch))
-          row_items.push(
-            @view.vstack(width=1.0, class="h-full \{border_bg}", []),
-          )
-        }
-        match model.selected_chat() {
-          Some(chat) => {
-            row_items.push(chat_view(model, chat, pal, dark, dispatch))
-            if model.prefs.shows_inspector {
-              row_items.push(
-                @view.vstack(width=1.0, class="h-full \{border_bg}", []),
-              )
-              row_items.push(inspector_view(model, chat, pal, dark, dispatch))
-            }
+      row_items.push(marketplace_view(model, pal, dispatch))
+      @view.hstack(class="flex-1 w-full h-full", row_items)
+    }
+    ChatSel(_) => {
+      let row_items : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = []
+      if !model.prefs.sidebar_collapsed {
+        row_items.push(chat_sidebar_view(model, pal, dark, dispatch))
+        row_items.push(@view.vstack(width=1.0, class="h-full \{border_bg}", []))
+      }
+      match model.selected_chat() {
+        Some(chat) => {
+          row_items.push(chat_view(model, chat, pal, dark, dispatch))
+          if model.prefs.shows_inspector {
+            row_items.push(
+              @view.vstack(width=1.0, class="h-full \{border_bg}", []),
+            )
+            row_items.push(inspector_view(model, chat, pal, dark, dispatch))
           }
-          None => row_items.push(empty_chat_view(pal, dispatch))
         }
-        @view.hstack(class="flex-1 w-full h-full", row_items)
+        None => row_items.push(empty_chat_view(pal, dispatch))
       }
+      @view.hstack(class="flex-1 w-full h-full", row_items)
     }
+  }
 
-    @view.vstack(
-      testid="lorca-root",
-      class="w-full h-full flex-col bg-[\{@components.hex6(pal.canvas)}]",
-      [bar, rule_line(pal), body, overlays_view(model, pal, dispatch)],
-    )
-  })
+  @view.vstack(
+    testid="lorca-root",
+    class="w-full h-full flex-col bg-[\{@components.hex6(pal.canvas)}]",
+    [bar, rule_line(pal), body, overlays_view(model, pal, dispatch)],
+  )
 }
 
 ///|
