@@ -440,11 +440,10 @@ fn advanced_pane(
       testid="input-relay-url",
     ),
     section_label("Language", pal),
-    @components.select_dropdown(
-      [@state.SelectOption::new("en", "English")],
-      model.language_sig,
-      palette=Some(pal),
-      id="select-language",
+    @components.select(
+      options=[("en", "English")],
+      value=@view.Bind::signal(model.language_sig),
+      testid="select-language",
     ),
     muted_text("The desktop app's language list is English in this port.", pal),
     @view.hstack(class="gap-2 pt-1", [
