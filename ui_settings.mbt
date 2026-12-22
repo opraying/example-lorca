@@ -26,6 +26,7 @@ fn toggle_btn(
   on : Bool,
   msg : LorcaMsg,
   id : String,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   @components.button(
     if on {
@@ -35,8 +36,7 @@ fn toggle_btn(
     },
     size="sm",
     variant=if on { "primary" } else { "secondary" },
-    on_press_msg=msg,
-    msg_key=lorca_msg_key,
+    on_press=fn(_) { dispatch(msg) },
     testid=id,
   )
 }
@@ -59,12 +59,12 @@ fn general_pane(
         @components.Item::new("light", label="Light"),
         @components.Item::new("dark", label="Dark"),
       ],
-      selected=model.appearance_sig,
+      selected=@view.Bind::signal(model.appearance_sig),
       on_change=fn(k) {
         let pref = appearance_from_str(k).unwrap_or(SystemPref)
         dispatch(SetAppearance(pref))
       },
-      id="seg-appearance",
+      testid="seg-appearance",
     ),
     setting_row(
       "System accent",
@@ -79,8 +79,7 @@ fn general_pane(
         "Export…",
         size="sm",
         variant="secondary",
-        on_press_msg=ExportCurrentChat,
-        msg_key=lorca_msg_key,
+        on_press=fn(_) { dispatch(ExportCurrentChat) },
         testid="btn-export-chat",
       ),
       pal,
@@ -92,6 +91,7 @@ fn general_pane(
         model.prefs.send_on_return,
         SetSendOnReturn(!model.prefs.send_on_return),
         "sw-send-return",
+        dispatch,
       ),
       pal,
     ),
@@ -102,6 +102,7 @@ fn general_pane(
         model.prefs.show_timestamps,
         SetShowTimestamps(!model.prefs.show_timestamps),
         "sw-timestamps",
+        dispatch,
       ),
       pal,
     ),
@@ -112,6 +113,7 @@ fn general_pane(
         model.prefs.shows_inspector,
         SetShowsInspector(!model.prefs.shows_inspector),
         "sw-inspector",
+        dispatch,
       ),
       pal,
     ),
@@ -122,6 +124,7 @@ fn general_pane(
 fn providers_pane(
   model : LorcaModel,
   pal : @theme.SemanticPalette,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let rows : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = [
     muted_text(
@@ -160,8 +163,7 @@ fn providers_pane(
               },
               size="sm",
               variant=if p.connected { "secondary" } else { "primary" },
-              on_press_msg=ToggleProvider(kind),
-              msg_key=lorca_msg_key,
+              on_press=fn(_) { dispatch(ToggleProvider(kind)) },
               testid="btn-provider-toggle-\{kind}",
             ),
           ]),
@@ -184,6 +186,7 @@ fn providers_pane(
 fn auto_review_pane(
   model : LorcaModel,
   pal : @theme.SemanticPalette,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let rows : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = [
     setting_row(
@@ -193,6 +196,7 @@ fn auto_review_pane(
         model.auto_review,
         SetAutoReview(!model.auto_review),
         "sw-auto-review",
+        dispatch,
       ),
       pal,
     ),
@@ -215,16 +219,14 @@ fn auto_review_pane(
             r.behavior.to_str(),
             size="sm",
             variant="secondary",
-            on_press_msg=CycleRule(rid),
-            msg_key=lorca_msg_key,
+            on_press=fn(_) { dispatch(CycleRule(rid)) },
             testid="btn-cycle-rule-\{rid}",
           ),
           @components.button(
             "Remove",
             size="sm",
             variant="danger",
-            on_press_msg=RemoveRule(rid),
-            msg_key=lorca_msg_key,
+            on_press=fn(_) { dispatch(RemoveRule(rid)) },
             testid="btn-remove-rule-\{rid}",
           ),
         ],
@@ -236,8 +238,7 @@ fn auto_review_pane(
       "Add rule",
       size="sm",
       variant="primary",
-      on_press_msg=OpenDialog(Some(RuleDialog)),
-      msg_key=lorca_msg_key,
+      on_press=fn(_) { dispatch(OpenDialog(Some(RuleDialog))) },
       testid="btn-add-rule-open",
     ),
   )
@@ -248,6 +249,7 @@ fn auto_review_pane(
 fn plugins_pane(
   model : LorcaModel,
   pal : @theme.SemanticPalette,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let rows : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = []
   for pl in model.plugins {
@@ -267,7 +269,12 @@ fn plugins_pane(
             muted_text("\{pl.detail} · \{pl.description}", pal),
           ],
         ),
-        toggle_btn(pl.enabled, TogglePlugin(pid), "btn-toggle-plugin-\{pid}"),
+        toggle_btn(
+          pl.enabled,
+          TogglePlugin(pid),
+          "btn-toggle-plugin-\{pid}",
+          dispatch,
+        ),
       ]),
     ]
     if pl.state == PluginNeedsAuth {
@@ -276,8 +283,7 @@ fn plugins_pane(
           "Sign in",
           size="sm",
           variant="primary",
-          on_press_msg=SignInPlugin(pid),
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(SignInPlugin(pid)) },
           testid="btn-signin-plugin-\{pid}",
         ),
       )
@@ -305,14 +311,14 @@ fn plugins_pane(
 fn bots_pane(
   model : LorcaModel,
   pal : @theme.SemanticPalette,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let rows : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = [
     @components.button(
       "New bot",
       size="sm",
       variant="primary",
-      on_press_msg=OpenDialog(Some(BotDialog)),
-      msg_key=lorca_msg_key,
+      on_press=fn(_) { dispatch(OpenDialog(Some(BotDialog))) },
       testid="btn-new-bot-open",
     ),
   ]
@@ -331,8 +337,7 @@ fn bots_pane(
           "Message",
           size="sm",
           variant="secondary",
-          on_press_msg=NewChat(Some(bid)),
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(NewChat(Some(bid))) },
           testid="btn-msg-bot-\{bid}",
         ),
       ]),
@@ -350,13 +355,13 @@ fn bots_pane(
               rt.enabled,
               ToggleRoutine(rid),
               "btn-toggle-routine-\{rid}",
+              dispatch,
             ),
             @components.button(
               "Run",
               size="sm",
               variant="secondary",
-              on_press_msg=RunRoutine(rid),
-              msg_key=lorca_msg_key,
+              on_press=fn(_) { dispatch(RunRoutine(rid)) },
               testid="btn-run-routine-\{rid}",
             ),
           ]),
@@ -378,6 +383,7 @@ fn bots_pane(
 fn device_pane(
   model : LorcaModel,
   pal : @theme.SemanticPalette,
+  _dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let rows : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = [
     muted_text(
@@ -425,6 +431,7 @@ fn device_pane(
 fn advanced_pane(
   model : LorcaModel,
   pal : @theme.SemanticPalette,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let input_cls = "h-8 px-2 rounded-md text-xs \{bg_hex(pal.surface)} \{text_hex(pal.label)}"
   @view.vstack(testid="settings-pane-advanced", class="w-full gap-2", [
@@ -455,16 +462,14 @@ fn advanced_pane(
         "Show onboarding",
         size="sm",
         variant="secondary",
-        on_press_msg=ResetOnboarding,
-        msg_key=lorca_msg_key,
+        on_press=fn(_) { dispatch(ResetOnboarding) },
         testid="btn-show-onboarding",
       ),
       @components.button(
         "Restore demo",
         size="sm",
         variant="danger",
-        on_press_msg=ResetDemo,
-        msg_key=lorca_msg_key,
+        on_press=fn(_) { dispatch(ResetDemo) },
         testid="btn-restore-demo",
       ),
     ]),
@@ -480,12 +485,12 @@ pub fn settings_pane_content(
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   match pane {
     General => general_pane(model, pal, dispatch)
-    Providers => providers_pane(model, pal)
-    AutoReview => auto_review_pane(model, pal)
-    Plugins => plugins_pane(model, pal)
-    Bots => bots_pane(model, pal)
-    DevicePane => device_pane(model, pal)
-    Advanced => advanced_pane(model, pal)
+    Providers => providers_pane(model, pal, dispatch)
+    AutoReview => auto_review_pane(model, pal, dispatch)
+    Plugins => plugins_pane(model, pal, dispatch)
+    Bots => bots_pane(model, pal, dispatch)
+    DevicePane => device_pane(model, pal, dispatch)
+    Advanced => advanced_pane(model, pal, dispatch)
   }
 }
 
@@ -503,7 +508,7 @@ pub fn settings_shell_view(
     tab_chips.push(
       @components.chip(
         pane_title(p),
-        selected=p == pane,
+        initial=p == pane,
         on_press=fn() { dispatch(SelectSettings(p)) },
         testid="settings-tab-\{pid}",
       ),
@@ -527,14 +532,13 @@ pub fn settings_shell_view(
         ],
       )
     },
-    theme=Some(model.theme),
-    on_select=Some(fn(selected_id) {
+    on_select=fn(selected_id) {
       match pane_from_id(selected_id) {
         Some(next_pane) => dispatch(SelectSettings(next_pane))
         None => ()
       }
-    }),
-    id="lorca-settings-shell",
+    },
+    testid="lorca-settings-shell",
   )
 }
 
@@ -542,7 +546,7 @@ pub fn settings_shell_view(
 pub fn marketplace_view(
   model : LorcaModel,
   pal : @theme.SemanticPalette,
-  _dispatch : (LorcaMsg) -> Unit,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let rows : Array[@view.ViewNode[LorcaMsg, @view.NoEnv]] = []
   for item in catalog_items() {
@@ -568,8 +572,7 @@ pub fn marketplace_view(
             },
             size="sm",
             variant=if installed { "secondary" } else { "primary" },
-            on_press_msg=InstallCatalog(iid),
-            msg_key=lorca_msg_key,
+            on_press=fn(_) { dispatch(InstallCatalog(iid)) },
             testid="btn-install-\{iid}",
           ),
         ],

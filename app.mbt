@@ -32,7 +32,6 @@ fn title_and_subtitle(model : LorcaModel) -> (String, String) {
 }
 
 ///|
-let lorca_msg_key : @view.SlotKey[LorcaMsg] = @view.SlotKey::new()
 
 ///|
 pub fn view_lorca(
@@ -51,8 +50,7 @@ pub fn view_lorca(
           "Back",
           size="sm",
           variant="ghost",
-          on_press_msg=BackToLastChat,
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(BackToLastChat) },
           testid="btn-chrome-back",
         ),
       )
@@ -66,8 +64,7 @@ pub fn view_lorca(
           },
           size="sm",
           variant="ghost",
-          on_press_msg=ToggleSidebar,
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(ToggleSidebar) },
           testid="btn-chrome-sidebar",
         ),
       )
@@ -78,8 +75,7 @@ pub fn view_lorca(
       "Palette",
       size="sm",
       variant="ghost",
-      on_press_msg=TogglePalette,
-      msg_key=lorca_msg_key,
+      on_press=fn(_) { dispatch(TogglePalette) },
       testid="btn-chrome-palette",
     ),
   ]
@@ -98,8 +94,7 @@ pub fn view_lorca(
           } else {
             "secondary"
           },
-          on_press_msg=ToggleInspector,
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(ToggleInspector) },
           testid="btn-chrome-info",
         ),
       )
@@ -113,8 +108,7 @@ pub fn view_lorca(
     trailing~,
     height=44.0,
     draggable=true,
-    theme=Some(model.theme),
-    id="lorca-title-bar",
+    testid="lorca-title-bar",
   )
 
   let border_bg = "bg-[\{@components.hex6(pal.border)}]"

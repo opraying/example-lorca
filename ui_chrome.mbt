@@ -122,7 +122,7 @@ pub fn chat_sidebar_view(
   model : LorcaModel,
   pal : @theme.SemanticPalette,
   dark : Bool,
-  _dispatch : (LorcaMsg) -> Unit,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let rows = model.ordered_chats()
   let here = model.here_device()
@@ -226,16 +226,14 @@ pub fn chat_sidebar_view(
               "New",
               size="sm",
               variant="secondary",
-              on_press_msg=NewChat(None),
-              msg_key=lorca_msg_key,
+              on_press=fn(_) { dispatch(NewChat(None)) },
               testid="btn-new-chat",
             ),
             @components.button(
               "Room",
               size="sm",
               variant="ghost",
-              on_press_msg=NewGroup,
-              msg_key=lorca_msg_key,
+              on_press=fn(_) { dispatch(NewGroup) },
               testid="btn-new-room",
             ),
           ]),
@@ -264,16 +262,14 @@ pub fn chat_sidebar_view(
               "Settings",
               size="sm",
               variant="ghost",
-              on_press_msg=SelectSettings(General),
-              msg_key=lorca_msg_key,
+              on_press=fn(_) { dispatch(SelectSettings(General)) },
               testid="btn-open-settings",
             ),
             @components.button(
               "Marketplace",
               size="sm",
               variant="ghost",
-              on_press_msg=SelectMarketplace,
-              msg_key=lorca_msg_key,
+              on_press=fn(_) { dispatch(SelectMarketplace) },
               testid="btn-open-marketplace",
             ),
           ]),
@@ -344,6 +340,7 @@ fn render_message_row(
   m : Msg,
   pal : @theme.SemanticPalette,
   dark : Bool,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let outgoing = m.author == "you"
   let is_notice = m.kind == NoticeKind || m.author == "system"
@@ -410,8 +407,7 @@ fn render_message_row(
         "Stop",
         size="sm",
         variant="danger",
-        on_press_msg=StopReply(mid),
-        msg_key=lorca_msg_key,
+        on_press=fn(_) { dispatch(StopReply(mid)) },
         testid="btn-stop-\{mid}",
       ),
     )
@@ -427,8 +423,9 @@ fn render_message_row(
       },
       size="sm",
       variant="ghost",
-      on_press_msg=OpenMsgMenu(if menu_open { None } else { Some(mid) }),
-      msg_key=lorca_msg_key,
+      on_press=fn(_) {
+        dispatch(OpenMsgMenu(if menu_open { None } else { Some(mid) }))
+      },
       testid="btn-msg-menu-\{mid}",
     ),
   )
@@ -443,8 +440,7 @@ fn render_message_row(
         size="sm",
         variant="secondary",
         disabled=m.text == "",
-        on_press_msg=CopyMessage(mid),
-        msg_key=lorca_msg_key,
+        on_press=fn(_) { dispatch(CopyMessage(mid)) },
         testid="menu-copy-\{mid}",
       ),
       @components.button(
@@ -452,8 +448,7 @@ fn render_message_row(
         size="sm",
         variant="secondary",
         disabled=m.text == "",
-        on_press_msg=ExportMessage(mid),
-        msg_key=lorca_msg_key,
+        on_press=fn(_) { dispatch(ExportMessage(mid)) },
         testid="menu-export-\{mid}",
       ),
     ]
@@ -463,8 +458,7 @@ fn render_message_row(
           "Stop",
           size="sm",
           variant="secondary",
-          on_press_msg=StopReply(mid),
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(StopReply(mid)) },
           testid="menu-stop-\{mid}",
         ),
       )
@@ -474,8 +468,7 @@ fn render_message_row(
         "Delete",
         size="sm",
         variant="danger",
-        on_press_msg=RemoveMessage(mid),
-        msg_key=lorca_msg_key,
+        on_press=fn(_) { dispatch(RemoveMessage(mid)) },
         testid="menu-delete-\{mid}",
       ),
     )
@@ -519,7 +512,7 @@ pub fn chat_view(
   chat : Chat,
   pal : @theme.SemanticPalette,
   dark : Bool,
-  _dispatch : (LorcaMsg) -> Unit,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let title = chat_title(chat, model.bots)
   let total = chat.messages.length()
@@ -534,8 +527,7 @@ pub fn chat_view(
           "Load older (\{start} hidden)",
           size="sm",
           variant="secondary",
-          on_press_msg=LoadOlderWindow,
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(LoadOlderWindow) },
           testid="btn-load-older",
         ),
       ]),
@@ -554,7 +546,9 @@ pub fn chat_view(
     )
   } else {
     for i in start..<end {
-      msg_nodes.push(render_message_row(model, chat.messages[i], pal, dark))
+      msg_nodes.push(
+        render_message_row(model, chat.messages[i], pal, dark, dispatch),
+      )
     }
   }
   if end < total {
@@ -564,8 +558,7 @@ pub fn chat_view(
           "Load newer (\{total - end} more)",
           size="sm",
           variant="secondary",
-          on_press_msg=LoadNewerWindow,
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(LoadNewerWindow) },
           testid="btn-load-newer",
         ),
       ]),
@@ -600,8 +593,7 @@ pub fn chat_view(
           "Send",
           size="sm",
           variant="primary",
-          on_press_msg=SendMessage(model.draft),
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(SendMessage(model.draft)) },
           testid="btn-send-msg",
         ),
       ],
@@ -612,7 +604,7 @@ pub fn chat_view(
 ///|
 pub fn empty_chat_view(
   pal : @theme.SemanticPalette,
-  _dispatch : (LorcaMsg) -> Unit,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   @view.vstack(
     testid="empty-chat-view",
@@ -624,8 +616,7 @@ pub fn empty_chat_view(
         "New chat",
         size="sm",
         variant="primary",
-        on_press_msg=NewChat(None),
-        msg_key=lorca_msg_key,
+        on_press=fn(_) { dispatch(NewChat(None)) },
         testid="btn-empty-new-chat",
       ),
     ],
@@ -638,7 +629,7 @@ pub fn inspector_view(
   chat : Chat,
   pal : @theme.SemanticPalette,
   dark : Bool,
-  _dispatch : (LorcaMsg) -> Unit,
+  dispatch : (LorcaMsg) -> Unit,
 ) -> @view.ViewNode[LorcaMsg, @view.NoEnv] {
   let roster = bots_for_chat(chat, model.bots)
   let can_reorder = chat.kind == Group && roster.length() >= 2
@@ -659,8 +650,7 @@ pub fn inspector_view(
           "←",
           size="sm",
           variant="ghost",
-          on_press_msg=ReorderChatBots(cid, bid, prev_id),
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(ReorderChatBots(cid, bid, prev_id)) },
           testid="btn-reorder-bot-left-\{bid}",
         ),
       )
@@ -765,16 +755,14 @@ pub fn inspector_view(
           },
           size="sm",
           variant="secondary",
-          on_press_msg=TogglePin(cid),
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(TogglePin(cid)) },
           testid="btn-inspector-pin",
         ),
         @components.button(
           "Delete",
           size="sm",
           variant="danger",
-          on_press_msg=OpenDialog(Some(DeleteDialog)),
-          msg_key=lorca_msg_key,
+          on_press=fn(_) { dispatch(OpenDialog(Some(DeleteDialog))) },
           testid="btn-inspector-delete",
         ),
       ]),
@@ -864,8 +852,7 @@ pub fn overlays_view(
                   "Close",
                   size="sm",
                   variant="ghost",
-                  on_press_msg=SetPaletteOpen(false),
-                  msg_key=lorca_msg_key,
+                  on_press=fn(_) { dispatch(SetPaletteOpen(false)) },
                   testid="btn-palette-close",
                 ),
               ]),
@@ -883,26 +870,28 @@ pub fn overlays_view(
         @components.card(
           title="Delete this chat?",
           subtitle="Messages in this window are removed. The demo can be restored from Advanced.",
-          id="dialog-delete",
+          testid="dialog-delete",
           children=[
             @view.hstack(class="gap-2", [
               @components.button(
                 "Delete",
                 size="sm",
                 variant="danger",
-                on_press_msg=match model.selection {
-                  ChatSel(id) => RemoveChat(id)
-                  _ => OpenDialog(None)
+                on_press=fn(_) {
+                  dispatch(
+                    match model.selection {
+                      ChatSel(id) => RemoveChat(id)
+                      _ => OpenDialog(None)
+                    },
+                  )
                 },
-                msg_key=lorca_msg_key,
                 testid="btn-confirm-delete",
               ),
               @components.button(
                 "Cancel",
                 size="sm",
                 variant="secondary",
-                on_press_msg=OpenDialog(None),
-                msg_key=lorca_msg_key,
+                on_press=fn(_) { dispatch(OpenDialog(None)) },
                 testid="btn-cancel-dialog",
               ),
             ]),
@@ -911,109 +900,88 @@ pub fn overlays_view(
       )
     Some(RenameDialog) =>
       children.push(
-        @components.card(
-          title="Rename chat",
-          id="dialog-rename",
-          children=[
-            @view.text_field(
-              value=model.rename_draft_title,
-              placeholder="Title",
-              class=input_cls,
-              on_edit=fn(v) { SetRenameDraftTitle(v) },
-              testid="input-rename-title",
+        @components.card(title="Rename chat", testid="dialog-rename", children=[
+          @view.text_field(
+            value=model.rename_draft_title,
+            placeholder="Title",
+            class=input_cls,
+            on_edit=fn(v) { SetRenameDraftTitle(v) },
+            testid="input-rename-title",
+          ),
+          @view.hstack(class="gap-2", [
+            @components.button(
+              "Save",
+              size="sm",
+              variant="primary",
+              on_press=fn(_) { dispatch(CommitRenameChat) },
+              testid="btn-confirm-rename",
             ),
-            @view.hstack(class="gap-2", [
-              @components.button(
-                "Save",
-                size="sm",
-                variant="primary",
-                on_press_msg=CommitRenameChat,
-                msg_key=lorca_msg_key,
-                testid="btn-confirm-rename",
-              ),
-              @components.button(
-                "Cancel",
-                size="sm",
-                variant="secondary",
-                on_press_msg=OpenDialog(None),
-                msg_key=lorca_msg_key,
-              ),
-            ]),
-          ],
-        ),
+            @components.button("Cancel", size="sm", variant="secondary", on_press=fn(
+              _,
+            ) {
+              dispatch(OpenDialog(None))
+            }),
+          ]),
+        ]),
       )
     Some(BotDialog) =>
       children.push(
-        @components.card(
-          title="New bot",
-          id="dialog-bot",
-          children=[
-            @view.text_field(
-              value=model.bot_draft_name,
-              placeholder="Name",
-              class=input_cls,
-              on_edit=fn(v) { SetBotDraftName(v) },
-              testid="input-bot-name",
+        @components.card(title="New bot", testid="dialog-bot", children=[
+          @view.text_field(
+            value=model.bot_draft_name,
+            placeholder="Name",
+            class=input_cls,
+            on_edit=fn(v) { SetBotDraftName(v) },
+            testid="input-bot-name",
+          ),
+          @view.text_field(
+            value=model.bot_draft_desc,
+            placeholder="What this bot does",
+            class=input_cls,
+            on_edit=fn(v) { SetBotDraftDesc(v) },
+            testid="input-bot-desc",
+          ),
+          @view.hstack(class="gap-2", [
+            @components.button(
+              "Create",
+              size="sm",
+              variant="primary",
+              on_press=fn(_) { dispatch(AddBot) },
+              testid="btn-confirm-bot",
             ),
-            @view.text_field(
-              value=model.bot_draft_desc,
-              placeholder="What this bot does",
-              class=input_cls,
-              on_edit=fn(v) { SetBotDraftDesc(v) },
-              testid="input-bot-desc",
-            ),
-            @view.hstack(class="gap-2", [
-              @components.button(
-                "Create",
-                size="sm",
-                variant="primary",
-                on_press_msg=AddBot,
-                msg_key=lorca_msg_key,
-                testid="btn-confirm-bot",
-              ),
-              @components.button(
-                "Cancel",
-                size="sm",
-                variant="secondary",
-                on_press_msg=OpenDialog(None),
-                msg_key=lorca_msg_key,
-              ),
-            ]),
-          ],
-        ),
+            @components.button("Cancel", size="sm", variant="secondary", on_press=fn(
+              _,
+            ) {
+              dispatch(OpenDialog(None))
+            }),
+          ]),
+        ]),
       )
     Some(RuleDialog) =>
       children.push(
-        @components.card(
-          title="Auto review rule",
-          id="dialog-rule",
-          children=[
-            @view.text_field(
-              value=model.rule_draft,
-              placeholder="When a tool…",
-              class=input_cls,
-              on_edit=fn(v) { SetRuleDraft(v) },
-              testid="input-rule-text",
+        @components.card(title="Auto review rule", testid="dialog-rule", children=[
+          @view.text_field(
+            value=model.rule_draft,
+            placeholder="When a tool…",
+            class=input_cls,
+            on_edit=fn(v) { SetRuleDraft(v) },
+            testid="input-rule-text",
+          ),
+          @view.hstack(class="gap-2", [
+            @components.button(
+              "Add",
+              size="sm",
+              variant="primary",
+              on_press=fn(_) { dispatch(AddRule) },
+              testid="btn-confirm-rule",
             ),
-            @view.hstack(class="gap-2", [
-              @components.button(
-                "Add",
-                size="sm",
-                variant="primary",
-                on_press_msg=AddRule,
-                msg_key=lorca_msg_key,
-                testid="btn-confirm-rule",
-              ),
-              @components.button(
-                "Cancel",
-                size="sm",
-                variant="secondary",
-                on_press_msg=OpenDialog(None),
-                msg_key=lorca_msg_key,
-              ),
-            ]),
-          ],
-        ),
+            @components.button("Cancel", size="sm", variant="secondary", on_press=fn(
+              _,
+            ) {
+              dispatch(OpenDialog(None))
+            }),
+          ]),
+        ]),
       )
     None => ()
   }
@@ -1076,8 +1044,7 @@ pub fn overlays_view(
             "Dismiss",
             size="sm",
             variant="ghost",
-            on_press_msg=ClearNotice,
-            msg_key=lorca_msg_key,
+            on_press=fn(_) { dispatch(ClearNotice) },
             testid="btn-dismiss-notice",
           ),
         ],
